@@ -52,6 +52,7 @@ from pipecat.frames.frames import (
 from pipecat.services.deepgram.stt import DeepgramSTTService, LiveOptions
 from pipecat.services.deepgram.tts import DeepgramTTSService
 from pipecat.services.openai.llm import OpenAILLMService
+from services.deepgram_llm import DeepgramLLMService
 from pipecat.processors.aggregators.openai_llm_context import OpenAILLMContext
 
 # ---------------------------------------------------------------------------
@@ -234,15 +235,27 @@ async def _create_pipeline(
         logger.info(f"[{session_id}] STT: Deepgram Cloud (nova-3)")
 
     # ── LLM ────────────────────────────────────────────────────────────
-    llm = OpenAILLMService(
-        api_key=os.getenv("OPENAI_API_KEY", ""),
-        model=LLM_CONFIG["model"],
-        params=OpenAILLMService.InputParams(
-            temperature=LLM_CONFIG["temperature"],
-            max_tokens=LLM_CONFIG["max_tokens"],
-            top_p=0.8,
-        ),
-    )
+    # LLM_PROVIDER=deepgram uses Deepgram's hosted LLM (/v1/think) with the
+    # Deepgram key; anything else uses OpenAI with OPENAI_API_KEY.
+    if os.getenv("LLM_PROVIDER", "openai").lower() == "deepgram":
+        dg_llm_model = os.getenv("DEEPGRAM_LLM_MODEL", "think-fast")
+        llm = DeepgramLLMService(
+            api_key=os.getenv("DEEPGRAM_API_KEY", ""),
+            model=dg_llm_model,
+            params=OpenAILLMService.InputParams(temperature=LLM_CONFIG["temperature"]),
+        )
+        logger.info(f"[{session_id}] LLM: Deepgram ({dg_llm_model})")
+    else:
+        llm = OpenAILLMService(
+            api_key=os.getenv("OPENAI_API_KEY", ""),
+            model=LLM_CONFIG["model"],
+            params=OpenAILLMService.InputParams(
+                temperature=LLM_CONFIG["temperature"],
+                max_tokens=LLM_CONFIG["max_tokens"],
+                top_p=0.8,
+            ),
+        )
+        logger.info(f"[{session_id}] LLM: OpenAI ({LLM_CONFIG['model']})")
 
     # ── Session state (captured by function handler closures) ──────────
     session_state: dict = {"member_id": None, "order_id": None}
