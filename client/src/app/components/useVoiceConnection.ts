@@ -165,7 +165,11 @@ export function useVoiceConnection(wsUrl?: string) {
     }
   }, []);
 
-  const startMicrophone = useCallback(async () => {
+  const isCurrentSocketOpen = useCallback((ws: WebSocket) => {
+    return wsRef.current === ws && ws.readyState === WebSocket.OPEN;
+  }, []);
+
+  const startMicrophone = useCallback(async (ws: WebSocket) => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: {
@@ -175,6 +179,11 @@ export function useVoiceConnection(wsUrl?: string) {
           noiseSuppression: true,
         },
       });
+      // The call may have ended while the browser was asking for permission.
+      if (!isCurrentSocketOpen(ws)) {
+        stream.getTracks().forEach(track => track.stop());
+        return;
+      }
       streamRef.current = stream;
 
       const audioContext = new AudioContext({ sampleRate: 16000 });
@@ -204,10 +213,11 @@ export function useVoiceConnection(wsUrl?: string) {
       source.connect(processor);
       processor.connect(audioContext.destination);
     } catch (e) {
+      if (!isCurrentSocketOpen(ws)) return;
       console.error('Microphone error:', e);
       setState(prev => ({ ...prev, error: `Microphone error: ${e}` }));
     }
-  }, []);
+  }, [isCurrentSocketOpen]);
 
   const stopMicrophone = useCallback(() => {
     if (scriptProcessorRef.current) {
@@ -245,7 +255,8 @@ export function useVoiceConnection(wsUrl?: string) {
           isListening: true,
           status: 'Listening',
         }));
-        await startMicrophone();
+        await startMicrophone(ws);
+        if (!isCurrentSocketOpen(ws)) return;
 
         pingIntervalRef.current = setInterval(() => {
           if (ws.readyState === WebSocket.OPEN) {
@@ -310,7 +321,7 @@ export function useVoiceConnection(wsUrl?: string) {
         status: 'Error',
       }));
     }
-  }, [wsBase, httpBase, openPlayback, playAudio, stopPlayback, closePlayback, startMicrophone, stopMicrophone]);
+  }, [wsBase, httpBase, openPlayback, playAudio, stopPlayback, closePlayback, isCurrentSocketOpen, startMicrophone, stopMicrophone]);
 
   const disconnect = useCallback(() => {
     if (wsRef.current) {
