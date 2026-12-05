@@ -1,10 +1,11 @@
 'use client';
 
 /** Before the call (kit template LandingScreen): flat Off-black, one persona, one call to action. */
-import { CtaButton, HeroLanding, MicIcon, Notice, PartnerLogos, SettingsButton, Wordmark } from '@deepgram-devs/dg-brand-ui';
+import { CtaButton, HeroLanding, MicIcon, Notice, SettingsButton, Wordmark } from '@deepgram-devs/dg-brand-ui';
 
 import { rxconnect } from '@/voice/example';
 
+import { PartnerLogos } from './PartnerLogos';
 import { persona } from './session';
 
 export function LandingScreen({

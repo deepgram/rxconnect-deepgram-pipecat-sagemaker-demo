@@ -3,6 +3,11 @@
 
 /* App-specific utilities go here. Don't redefine the kit's tokens. */
 
+/* The Deepgram wordmark is Pure White on the dark screens, not the kit's Off-White text */
+.dg-wordmark {
+  color: #ffffff;
+}
+
 /*
   Thin scrollbars for every scroll area inside the page (the sample data, the transcript, the
   drawer); the page's own scrollbar stays the browser's. The thumb is the text color at 35%, so

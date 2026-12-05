@@ -11,7 +11,6 @@ import {
   IconButton,
   LiveCaption,
   LockPill,
-  PartnerLogos,
   SettingsButton,
   StageCenter,
   StageLayout,
@@ -26,6 +25,7 @@ import type { Order } from '@/voice/order';
 import type { SampleView } from '@/voice/sampleData';
 import type { SayStep } from '@/voice/sampleSteps';
 
+import { PartnerLogos } from './PartnerLogos';
 import { ShuffleIcon } from './icons';
 import { SampleGrid } from './SampleGrid';
 import { Dock, Panel, persona, statusText, type Call } from './session';

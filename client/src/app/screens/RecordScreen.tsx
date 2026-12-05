@@ -6,7 +6,6 @@ import {
   Avatar,
   CaptionBar,
   DockCaption,
-  PartnerLogos,
   RecordBody,
   RecordLayout,
   SettingsButton,
@@ -17,6 +16,7 @@ import {
 
 import { rxconnect } from '@/voice/example';
 
+import { PartnerLogos } from './PartnerLogos';
 import { Dock, Panel, persona, type Call } from './session';
 
 export function RecordScreen({ call, record }: { call: Call; record: RecordView }) {

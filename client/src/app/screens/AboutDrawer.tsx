@@ -12,7 +12,6 @@ import {
   DataGrid,
   Drawer,
   GitHubIcon,
-  PartnerLogos,
   QrCode,
   SegmentedControl,
   Section,
@@ -22,6 +21,7 @@ import { rxconnect } from '@/voice/example';
 import type { Order } from '@/voice/order';
 import { SAMPLE_VIEWS, sampleRows, type SampleView } from '@/voice/sampleData';
 
+import { PartnerLogos } from './PartnerLogos';
 import { sampleColumns } from './sampleColumns';
 
 const COLUMNS = sampleColumns('paper');
